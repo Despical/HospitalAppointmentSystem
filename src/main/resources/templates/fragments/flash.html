@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="messages" class="my-4 space-y-4">
+	<div th:if="${successMessage}" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-700 shadow-sm" role="status">
+		<div class="flex items-start gap-3">
+			<div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700">OK</div>
+			<div class="space-y-1">
+				<p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-600">Success</p>
+				<p class="leading-6 text-emerald-800" th:text="${successMessage}">Operation completed successfully.</p>
+			</div>
+		</div>
+	</div>
+	<div th:if="${errorMessage}" class="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700 shadow-sm" role="alert">
+		<div class="flex items-start gap-3">
+			<div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-extrabold uppercase tracking-[0.18em] text-rose-700">!</div>
+			<div class="space-y-1">
+				<p class="text-xs font-semibold uppercase tracking-[0.22em] text-rose-600">Attention</p>
+				<p class="leading-6 text-rose-800" th:text="${errorMessage}">There was a problem completing your request.</p>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

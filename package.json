@@ -1,0 +1,14 @@
+{
+	"name": "hospital-appointment-system",
+	"private": true,
+	"packageManager": "pnpm@10.28.2",
+	"scripts": {
+		"build:css": "tailwindcss -c ./tailwind.config.js -i ./src/main/resources/static/css/app.src.css -o ./src/main/resources/static/css/app.css --minify",
+		"watch:css": "tailwindcss -c ./tailwind.config.js -i ./src/main/resources/static/css/app.src.css -o ./src/main/resources/static/css/app.css --watch"
+	},
+	"devDependencies": {
+		"@tailwindcss/forms": "^0.5.11",
+		"@tailwindcss/typography": "^0.5.19",
+		"tailwindcss": "3.4.17"
+	}
+}

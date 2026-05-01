@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header th:replace="~{fragments/layout :: header('book')}"></header>
+
+<main class="mx-auto max-w-7xl px-6 py-10 lg:px-8">
+	<div class="grid gap-8 xl:grid-cols-[0.88fr,1.12fr]">
+		<section class="surface-card p-7">
+			<div class="text-sm font-semibold uppercase tracking-[0.22em] text-brand-600">Search appointments</div>
+			<h1 class="mt-2 text-3xl font-bold text-slate-900">Find a doctor and available slots</h1>
+			<p class="mt-2 text-slate-600">Filter by hospital and department, choose a doctor, then view available times for the selected day.</p>
+
+			<div class="mt-6" th:replace="~{fragments/flash :: messages}"></div>
+
+			<form th:action="@{/patient/book}" method="get" class="mt-6 space-y-5">
+				<div>
+					<label class="form-label" for="hospitalId">Hospital</label>
+					<select id="hospitalId" name="hospitalId" class="form-input">
+						<option value="">All hospitals</option>
+						<option th:each="hospital : ${hospitals}" th:value="${hospital.id}" th:selected="${selectedHospitalId == hospital.id}" th:text="${hospital.name}"></option>
+					</select>
+				</div>
+				<div>
+					<label class="form-label" for="departmentId">Department</label>
+					<select id="departmentId" name="departmentId" class="form-input">
+						<option value="">All departments</option>
+						<option th:each="department : ${departments}" th:value="${department.id}" th:selected="${selectedDepartmentId == department.id}" th:text="${department.name}"></option>
+					</select>
+				</div>
+				<div>
+					<label class="form-label" for="doctorId">Doctor</label>
+					<select id="doctorId" name="doctorId" class="form-input">
+						<option value="">Select a doctor</option>
+						<option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:selected="${bookingForm.doctorId == doctor.id}" th:text="${doctor.account.fullName + ' · ' + doctor.specialty}"></option>
+					</select>
+				</div>
+				<div>
+					<label class="form-label" for="appointmentDate">Date</label>
+					<input id="appointmentDate" name="appointmentDate" type="date" class="form-input" th:value="${bookingForm.appointmentDate}" th:attr="min=${today}">
+				</div>
+				<button type="submit" class="btn-primary">View Availability</button>
+			</form>
+		</section>
+
+		<section class="surface-card p-7">
+			<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+				<div>
+					<div class="text-sm font-semibold uppercase tracking-[0.22em] text-skyline-600">Appointment booking</div>
+					<h2 class="mt-2 text-2xl font-bold text-slate-900">Available dates and times</h2>
+				</div>
+				<div th:if="${selectedDoctor}" class="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+					<div class="font-semibold text-slate-800" th:text="${selectedDoctor.account.fullName}">Doctor</div>
+					<div th:text="${selectedDoctor.specialty + ' · ' + selectedDoctor.hospital.name}">Details</div>
+				</div>
+			</div>
+
+			<div th:if="${availability == null}" class="mt-8 rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-slate-500">Choose a doctor and date to view bookable slots.</div>
+			<div th:if="${availability != null and #lists.isEmpty(availability.slots())}" class="mt-8 rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-slate-500">No working schedule exists for the selected day.</div>
+
+			<form th:if="${availability != null and !#lists.isEmpty(availability.slots())}" th:action="@{/patient/appointments}" th:object="${bookingForm}" method="post" class="mt-8 space-y-6">
+				<input type="hidden" name="hospitalId" th:value="${selectedHospitalId}">
+				<input type="hidden" name="departmentId" th:value="${selectedDepartmentId}">
+				<input type="hidden" th:field="*{doctorId}">
+				<input type="hidden" th:field="*{appointmentDate}">
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+				<div th:if="${availability.full()}" class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-700">The selected date is fully booked for this doctor.</div>
+				<div>
+					<div class="form-label">Available time slots</div>
+					<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<label th:each="slot : ${availability.slots()}" th:classappend="${!slot.available()} ? ' opacity-50' : ''" class="cursor-pointer rounded-2xl border border-slate-200 bg-white px-4 py-4 transition hover:border-brand-300 hover:bg-brand-50/40">
+							<input th:field="*{appointmentTime}" th:value="${slot.time}" type="radio" class="sr-only" th:disabled="${!slot.available()}">
+							<div class="text-sm font-semibold text-slate-800" th:text="${slot.label}">10:00</div>
+							<div class="mt-1 text-xs uppercase tracking-[0.16em]" th:classappend="${slot.available()} ? ' text-emerald-600' : ' text-rose-500'" th:text="${slot.available()} ? 'Available' : 'Booked'">Available</div>
+						</label>
+					</div>
+					<p class="form-error" th:if="${#fields.hasErrors('appointmentTime')}" th:errors="*{appointmentTime}"></p>
+				</div>
+				<div>
+					<label class="form-label" for="notes">Visit notes</label>
+					<textarea id="notes" th:field="*{notes}" rows="4" class="form-input" placeholder="Optional note for the hospital or doctor"></textarea>
+				</div>
+				<button type="submit" class="btn-primary" th:disabled="${availability.full()}">Confirm Appointment</button>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

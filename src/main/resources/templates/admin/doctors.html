@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header th:replace="~{fragments/layout :: header('doctors')}"></header>
+
+<main class="mx-auto max-w-7xl px-6 py-10 lg:px-8">
+	<div class="grid gap-8 xl:grid-cols-[0.95fr,1.05fr]">
+		<section class="surface-card p-7">
+			<h1 class="text-3xl font-bold text-slate-900">Manage doctors</h1>
+			<p class="mt-2 text-slate-600">Create doctor accounts, assign departments, define specialties, set capacity, and configure weekly working hours.</p>
+			<div class="mt-6" th:replace="~{fragments/flash :: messages}"></div>
+			<form th:action="@{/admin/doctors}" th:object="${doctorForm}" method="post" class="mt-6 space-y-5">
+				<input type="hidden" th:field="*{id}">
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+				<div class="grid gap-5 md:grid-cols-2">
+					<div>
+						<label class="form-label" for="fullName">Doctor name</label>
+						<input id="fullName" th:field="*{fullName}" type="text" class="form-input">
+					</div>
+					<div>
+						<label class="form-label" for="nationalId">National ID</label>
+						<input id="nationalId" th:field="*{nationalId}" type="text" class="form-input">
+					</div>
+					<div>
+						<label class="form-label" for="email">Email address</label>
+						<input id="email" th:field="*{email}" type="email" class="form-input">
+					</div>
+					<div>
+						<label class="form-label" for="phoneNumber">Phone number</label>
+						<input id="phoneNumber" th:field="*{phoneNumber}" type="text" class="form-input">
+					</div>
+				</div>
+				<div>
+					<label class="form-label" for="password">Password</label>
+					<input id="password" th:field="*{password}" type="password" class="form-input" placeholder="Required for new doctor accounts">
+				</div>
+				<div class="grid gap-5 md:grid-cols-2">
+					<div>
+						<label class="form-label" for="hospitalId">Hospital</label>
+						<select id="hospitalId" th:field="*{hospitalId}" class="form-input">
+							<option value="">Select hospital</option>
+							<option th:each="hospital : ${hospitals}" th:value="${hospital.id}" th:text="${hospital.name}"></option>
+						</select>
+					</div>
+					<div>
+						<label class="form-label" for="departmentId">Department</label>
+						<select id="departmentId" th:field="*{departmentId}" class="form-input">
+							<option value="">Select department</option>
+							<option th:each="department : ${departments}" th:value="${department.id}" th:text="${department.name}"></option>
+						</select>
+					</div>
+				</div>
+				<div class="grid gap-5 md:grid-cols-2">
+					<div>
+						<label class="form-label" for="specialty">Specialty</label>
+						<input id="specialty" th:field="*{specialty}" type="text" class="form-input" placeholder="Cardiology, Dermatology, Pediatrics">
+					</div>
+					<div>
+						<label class="form-label" for="licenseNumber">License number</label>
+						<input id="licenseNumber" th:field="*{licenseNumber}" type="text" class="form-input">
+					</div>
+				</div>
+				<div class="grid gap-5 md:grid-cols-2">
+					<div>
+						<label class="form-label" for="dailyCapacity">Daily capacity</label>
+						<input id="dailyCapacity" th:field="*{dailyCapacity}" type="number" class="form-input" min="1">
+					</div>
+					<div>
+						<label class="form-label" for="appointmentDurationMinutes">Slot duration (minutes)</label>
+						<input id="appointmentDurationMinutes" th:field="*{appointmentDurationMinutes}" type="number" class="form-input" min="5" step="5">
+					</div>
+				</div>
+				<div>
+					<label class="form-label" for="biography">Biography</label>
+					<textarea id="biography" th:field="*{biography}" rows="3" class="form-input"></textarea>
+				</div>
+				<div>
+					<div class="form-label">Weekly shift schedule</div>
+					<div class="mt-3 overflow-hidden rounded-[28px] border border-slate-200">
+						<table class="min-w-full divide-y divide-slate-200 text-sm">
+							<thead class="bg-slate-50 text-left text-slate-500">
+							<tr>
+								<th class="px-4 py-3 font-semibold">Day</th>
+								<th class="px-4 py-3 font-semibold">Active</th>
+								<th class="px-4 py-3 font-semibold">Start</th>
+								<th class="px-4 py-3 font-semibold">End</th>
+							</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100">
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Monday</td>
+								<td class="px-4 py-3"><input th:field="*{mondayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{mondayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{mondayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Tuesday</td>
+								<td class="px-4 py-3"><input th:field="*{tuesdayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{tuesdayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{tuesdayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Wednesday</td>
+								<td class="px-4 py-3"><input th:field="*{wednesdayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{wednesdayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{wednesdayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Thursday</td>
+								<td class="px-4 py-3"><input th:field="*{thursdayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{thursdayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{thursdayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Friday</td>
+								<td class="px-4 py-3"><input th:field="*{fridayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{fridayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{fridayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Saturday</td>
+								<td class="px-4 py-3"><input th:field="*{saturdayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{saturdayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{saturdayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							<tr>
+								<td class="px-4 py-3 font-medium text-slate-700">Sunday</td>
+								<td class="px-4 py-3"><input th:field="*{sundayEnabled}" type="checkbox" class="rounded border-slate-300 text-brand-600"></td>
+								<td class="px-4 py-3"><input th:field="*{sundayStart}" type="time" class="form-input min-w-[120px]"></td>
+								<td class="px-4 py-3"><input th:field="*{sundayEnd}" type="time" class="form-input min-w-[120px]"></td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<button type="submit" class="btn-primary">Save Doctor Profile</button>
+			</form>
+		</section>
+
+		<section class="surface-card p-7">
+			<h2 class="text-2xl font-bold text-slate-900">Doctor directory</h2>
+			<div class="mt-6 space-y-4">
+				<div th:each="doctor : ${doctors}" class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+					<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+						<div>
+							<div class="text-lg font-semibold text-slate-900" th:text="${doctor.account.fullName}">Doctor</div>
+							<div class="mt-1 text-sm text-slate-500" th:text="${doctor.specialty + ' · ' + doctor.department.name + ' · ' + doctor.hospital.name}">Details</div>
+							<div class="mt-2 text-sm text-slate-600" th:text="${'Daily capacity: ' + doctor.dailyCapacity + ' · Slot: ' + doctor.appointmentDurationMinutes + ' minutes'}">Capacity</div>
+						</div>
+						<div class="flex flex-wrap gap-3">
+							<a th:href="@{|/admin/doctors?editId=${doctor.id}|}" class="btn-secondary">Edit</a>
+							<form th:action="@{|/admin/doctors/${doctor.id}/delete|}" method="post">
+								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+								<button type="submit" class="btn-danger">Remove</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

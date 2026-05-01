@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800">
+<header th:replace="~{fragments/layout :: header('appointments')}"></header>
+
+<main class="mx-auto w-full max-w-7xl flex-1 px-6 py-10 lg:px-8">
+	<div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+		<div>
+			<h1 class="mt-2 text-3xl font-bold text-slate-900">My upcoming appointments</h1>
+			<p class="mt-2 text-slate-600">View all scheduled visits, cancel them when needed, or move them to another available slot.</p>
+		</div>
+		<a th:href="@{/patient/book}" class="btn-primary">Book New Appointment</a>
+	</div>
+
+	<div th:replace="~{fragments/flash :: messages}"></div>
+
+	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+		<div th:if="${#lists.isEmpty(appointments)}" class="surface-card p-8 text-center text-slate-500 lg:col-span-2">No upcoming appointments found.</div>
+		<div th:each="appointment : ${appointments}" class="surface-card p-6">
+			<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+				<div>
+					<div class="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600" th:text="${appointment.department.name}">Department</div>
+					<h2 class="mt-2 text-xl font-bold text-slate-900" th:text="${appointment.doctor.account.fullName}">Doctor</h2>
+					<p class="text-sm text-slate-500"><span th:text="${appointment.doctor.specialty}">Specialty</span> · <span th:text="${appointment.hospital.name}">Hospital</span></p>
+				</div>
+				<span class="status-pill" th:text="${appointment.status}">BOOKED</span>
+			</div>
+			<div class="mt-6 grid gap-4 rounded-3xl bg-slate-50 p-5 md:grid-cols-2">
+				<div>
+					<div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Date</div>
+					<div class="mt-1 font-semibold text-slate-800" th:text="${appointment.appointmentDate}">Date</div>
+				</div>
+				<div>
+					<div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Time</div>
+					<div class="mt-1 font-semibold text-slate-800" th:text="${appointment.appointmentTime}">Time</div>
+				</div>
+				<div class="md:col-span-2" th:if="${appointment.notes}">
+					<div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</div>
+					<div class="mt-1 text-sm text-slate-600" th:text="${appointment.notes}">Notes</div>
+				</div>
+			</div>
+			<div class="mt-5 flex flex-wrap gap-3" th:if="${appointment.status.name() == 'BOOKED'}">
+				<a th:href="@{|/patient/appointments/${appointment.id}/reschedule|}" class="btn-secondary">Reschedule</a>
+				<form th:action="@{|/patient/appointments/${appointment.id}/cancel|}" method="post">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+					<button type="submit" class="btn-danger">Cancel</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

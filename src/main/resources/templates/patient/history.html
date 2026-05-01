@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800">
+<header th:replace="~{fragments/layout :: header('history')}"></header>
+
+<main class="mx-auto w-full max-w-7xl flex-1 px-6 py-10 lg:px-8">
+	<div class="mb-6">
+		<h1 class="mt-2 text-3xl font-bold text-slate-900">Appointment history</h1>
+		<p class="mt-2 text-slate-600">Review completed and past appointments with their final status.</p>
+	</div>
+
+	<div class="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-soft">
+		<table class="min-w-full divide-y divide-slate-200 text-sm">
+			<thead class="bg-slate-50 text-left text-slate-500">
+			<tr>
+				<th class="px-6 py-4 font-semibold">Date</th>
+				<th class="px-6 py-4 font-semibold">Doctor</th>
+				<th class="px-6 py-4 font-semibold">Department</th>
+				<th class="px-6 py-4 font-semibold">Hospital</th>
+				<th class="px-6 py-4 font-semibold">Status</th>
+			</tr>
+			</thead>
+			<tbody class="divide-y divide-slate-100">
+			<tr th:if="${#lists.isEmpty(appointments)}">
+				<td colspan="5" class="px-6 py-10 text-center text-slate-500">No past appointments found.</td>
+			</tr>
+			<tr th:each="appointment : ${appointments}">
+				<td class="px-6 py-4">
+					<div class="font-semibold text-slate-800" th:text="${appointment.appointmentDate}">Date</div>
+					<div class="text-slate-500" th:text="${appointment.appointmentTime}">Time</div>
+				</td>
+				<td class="px-6 py-4 font-medium text-slate-800" th:text="${appointment.doctor.account.fullName}">Doctor</td>
+				<td class="px-6 py-4 text-slate-600" th:text="${appointment.department.name}">Department</td>
+				<td class="px-6 py-4 text-slate-600" th:text="${appointment.hospital.name}">Hospital</td>
+				<td class="px-6 py-4"><span class="status-pill" th:text="${appointment.status}">STATUS</span></td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

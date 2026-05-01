@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(126,209,210,0.22),_transparent_32%),linear-gradient(180deg,_#f7fbfd_0%,_#ffffff_45%,_#f2f8fb_100%)] text-slate-800">
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+
+<main class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+	<section id="overview" class="grid gap-10 lg:grid-cols-[1.15fr,0.85fr] lg:items-center">
+		<div class="space-y-6">
+			<h1 class="max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">A clean appointment platform for patients, doctors, departments, and administrators.</h1>
+			<p class="max-w-2xl text-lg leading-8 text-slate-600">Manage registrations, find available doctors, book or reschedule appointments, control shifts, and monitor workload from one secure hospital portal.</p>
+			<div class="flex flex-wrap gap-4">
+				<a th:href="@{/register}" class="btn-primary">Create Patient Account</a>
+				<a th:href="@{/login}" class="btn-secondary">Sign In</a>
+			</div>
+		</div>
+		<div id="network" class="glass-card space-y-5 p-8">
+			<div class="grid grid-cols-2 gap-4">
+				<div class="metric-card">
+					<div class="metric-label">Hospitals</div>
+					<div class="metric-value" th:text="${hospitalCount}">0</div>
+				</div>
+				<div class="metric-card">
+					<div class="metric-label">Departments</div>
+					<div class="metric-value" th:text="${departmentCount}">0</div>
+				</div>
+				<div class="metric-card col-span-2">
+					<div class="metric-label">Doctors</div>
+					<div class="metric-value" th:text="${doctorCount}">0</div>
+				</div>
+			</div>
+			<div class="rounded-3xl bg-white/80 p-5">
+				<h2 class="text-sm font-semibold uppercase tracking-[0.22em] text-skyline-600">Hospital network</h2>
+				<div class="mt-4 space-y-3">
+					<div th:each="hospital : ${hospitals}" class="rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3">
+						<div class="font-semibold text-slate-800" th:text="${hospital.name}">Hospital</div>
+						<div class="text-sm text-slate-500"><span th:text="${hospital.city}">City</span> · <span th:text="${hospital.phoneNumber}">Phone</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="capabilities" class="mt-16 space-y-6">
+		<div class="max-w-2xl space-y-3">
+			<p class="metric-label">Core Modules</p>
+			<h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Everything the hospital team needs in one operational flow.</h2>
+			<p class="text-base leading-7 text-slate-600">Each module is grouped as a dedicated card so patients, doctors, and administrators can move through the platform without losing context.</p>
+		</div>
+		<div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+			<div class="surface-card p-6 lg:p-7">
+			<h3 class="section-title">Patient Operations</h3>
+			<p class="section-copy">Registration, secure login, doctor search, appointment booking, cancellation, rescheduling, and full appointment history.</p>
+			</div>
+			<div class="surface-card p-6 lg:p-7">
+			<h3 class="section-title">Doctor Scheduling</h3>
+			<p class="section-copy">Shift-based working hours, per-day availability, appointment interval control, and automatic daily capacity handling.</p>
+			</div>
+			<div class="surface-card p-6 lg:p-7">
+			<h3 class="section-title">Notifications</h3>
+			<p class="section-copy">Confirmation, reminder, cancellation, and change notifications with email delivery and SMS log simulation.</p>
+			</div>
+			<div class="surface-card p-6 lg:p-7">
+			<h3 class="section-title">Administration</h3>
+			<p class="section-copy">Hospital and doctor management, department planning, visit counts, and workload analysis across the system.</p>
+			</div>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

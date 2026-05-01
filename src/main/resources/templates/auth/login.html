@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header th:replace="~{fragments/layout :: header('login')}"></header>
+
+<main class="mx-auto flex min-h-[calc(100vh-144px)] max-w-7xl items-center px-6 py-12 lg:px-8">
+	<div class="grid w-full gap-8 lg:grid-cols-[1fr,minmax(30rem,34rem)] lg:items-center">
+		<section class="glass-card p-8 lg:p-10">
+			<h1 class="mt-4 text-3xl font-bold text-slate-900">Sign in to your account</h1>
+			<p class="mt-3 text-slate-600">Patients, doctors, and administrators use the same secure entry point. Sign in with your National ID and password.</p>
+			<ul class="mt-8 space-y-4 text-sm text-slate-600">
+				<li class="rounded-2xl bg-slate-50 px-4 py-3">Patient login lets you book, cancel, or reschedule appointments.</li>
+				<li class="rounded-2xl bg-slate-50 px-4 py-3">Doctor login shows today’s patient queue and weekly shift plan.</li>
+				<li class="rounded-2xl bg-slate-50 px-4 py-3">Admin login opens hospital, department, and doctor management tools.</li>
+			</ul>
+		</section>
+
+		<section class="surface-card w-full p-8 lg:p-10">
+			<div th:replace="~{fragments/flash :: messages}"></div>
+			<div th:if="${param.error}" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">Invalid National ID or password.</div>
+			<div th:if="${param.logout}" class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-700">You have been signed out successfully.</div>
+			<form th:action="@{/login}" method="post" class="space-y-5">
+				<div>
+					<label for="username" class="form-label">National ID</label>
+					<input id="username" name="username" type="text" class="form-input" placeholder="Enter your National ID">
+				</div>
+				<div>
+					<label for="password" class="form-label">Password</label>
+					<input id="password" name="password" type="password" class="form-input" placeholder="Enter your password">
+				</div>
+				<div class="flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+					<label class="inline-flex cursor-pointer items-center gap-2"><input name="remember-me" type="checkbox" class="cursor-pointer rounded border-slate-300 text-brand-600"> Remember me</label>
+					<a th:href="@{/register}" class="font-semibold text-brand-700">Create patient account</a>
+				</div>
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+				<button type="submit" class="btn-primary w-full justify-center">Sign In</button>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
